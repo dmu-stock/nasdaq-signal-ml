@@ -1,3 +1,7 @@
+"""뉴스 감성 파이프라인.
+
+뉴스 크롤링 → 헤드라인 LLM 전처리 → FinBERT 감성 점수화까지 한 번에 묶는다.
+"""
 from app.collector.news_crawler import fetch_all_news
 from app.collector.headline_preprocessor import preprocess_headlines_batch
 from app.services.finbert_service import  FinBertSentimentAnalyzer

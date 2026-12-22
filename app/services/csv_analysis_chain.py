@@ -24,10 +24,10 @@ from typing import Optional
 
 import pandas as pd
 from langchain_core.prompts import ChatPromptTemplate
-from langchain_openai import ChatOpenAI
 from pydantic import BaseModel, Field
 
 from app.core.config import Settings, get_settings
+from app.core.llm import build_chat_llm
 from app.services.technical_analysis import fetch_ohlcv
 
 
@@ -139,11 +139,7 @@ class CSVAnalysisChain:
     def __init__(self, settings: Settings):
         self.settings = settings
         self.news = NewsCSVStore(settings.news_csv_path)
-        self.llm = ChatOpenAI(
-            model=settings.chat_model,
-            api_key=settings.openai_api_key,
-            temperature=0.1,
-        ).with_structured_output(CSVSignalResult)
+        self.llm = build_chat_llm(settings, temperature=0.1).with_structured_output(CSVSignalResult)
         self.prompt = ChatPromptTemplate.from_messages([
             ("system", _SYSTEM),
             ("user", _USER),

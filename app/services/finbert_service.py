@@ -1,3 +1,8 @@
+"""FinBERT 기반 뉴스 감성 분석기.
+
+yiyanghkust/finbert-tone (금융 특화 BERT, 긍정/중립/부정 3클래스) 래퍼.
+전처리된 헤드라인을 입력받아 감성 라벨·점수를 반환한다.
+"""
 from transformers import BertTokenizer, BertForSequenceClassification
 from transformers import pipeline
 import numpy as np

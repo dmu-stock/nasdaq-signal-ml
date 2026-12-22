@@ -7,9 +7,9 @@ from functools import lru_cache
 import yfinance as yf
 from langchain_core.tools import tool
 from langchain_core.messages import SystemMessage, HumanMessage, ToolMessage
-from langchain_openai import ChatOpenAI
 
 from app.core.config import Settings, get_settings
+from app.core.llm import build_chat_llm
 from app.collector.news_fetch import fetch_recent_news
 from app.services.news_summary_chain import get_news_summary_chain
 from app.services.news_rag_chain import get_news_rag_chain
@@ -82,9 +82,7 @@ class StockChatbot:
     def __init__(self, settings: Settings):
         self.tools = [summarize_recent_news, research_past_news, get_stock_price, get_market_recap, buy_signal, ticker_signal]
         self.by_name = {tool_obj.name: tool_obj for tool_obj in self.tools}
-        self.llm = ChatOpenAI(
-            model=settings.chat_model, api_key=settings.openai_api_key, temperature=0,
-        ).bind_tools(self.tools)                # ← LLM에게 도구 메뉴를 쥐여줌
+        self.llm = build_chat_llm(settings, temperature=0).bind_tools(self.tools)  # ← LLM에게 도구 메뉴를 쥐여줌
         self.history = [SystemMessage(content=_SYSTEM)]   # ← 대화 메모리
 
     def chat(self, user_input: str, max_steps: int = 5) -> str:

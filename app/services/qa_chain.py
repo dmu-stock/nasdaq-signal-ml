@@ -17,10 +17,10 @@ from typing import Optional
 from langchain_core.documents import Document
 from langchain_core.output_parsers import StrOutputParser
 from langchain_core.prompts import ChatPromptTemplate
-from langchain_openai import ChatOpenAI
 from pydantic import BaseModel, Field
 
 from app.core.config import Settings, get_settings
+from app.core.llm import build_chat_llm
 from app.services.rag_service import RAGService, get_rag_service
 
 
@@ -129,11 +129,7 @@ class StockQAChain:
         self.rag = rag
 
         # 분류용 LLM (구조화 출력)
-        self.classifier_llm = ChatOpenAI(
-            model=settings.chat_model,
-            api_key=settings.openai_api_key,
-            temperature=0,
-        ).with_structured_output(StockTopicCheck)
+        self.classifier_llm = build_chat_llm(settings, temperature=0).with_structured_output(StockTopicCheck)
         self.classifier_prompt = ChatPromptTemplate.from_messages([
             ("system", _CLASSIFIER_SYSTEM),
             ("user", _CLASSIFIER_USER),
@@ -141,11 +137,7 @@ class StockQAChain:
         self.classifier_chain = self.classifier_prompt | self.classifier_llm
 
         # 답변용 LLM (자유 텍스트)
-        self.answer_llm = ChatOpenAI(
-            model=settings.chat_model,
-            api_key=settings.openai_api_key,
-            temperature=0.3,
-        )
+        self.answer_llm = build_chat_llm(settings, temperature=0.3)
         self.answer_prompt = ChatPromptTemplate.from_messages([
             ("system", _ANSWER_SYSTEM),
             ("user", _ANSWER_USER),

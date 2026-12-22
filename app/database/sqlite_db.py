@@ -1,3 +1,8 @@
+"""SQLite 접속·스키마 초기화·가격 저장.
+
+stock_prices / member / member_stock 테이블을 다루며, DB 경로는 환경변수
+DB_FILE (기본 db/adv_ai.db)로 지정한다. FastAPI 기동 시 init_db()가 호출된다.
+"""
 import sqlite3
 import os
 from datetime import datetime

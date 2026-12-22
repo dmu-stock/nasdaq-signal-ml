@@ -5,10 +5,10 @@ from datetime import date
 
 from langchain_core.documents import Document
 from langchain_core.prompts import ChatPromptTemplate
-from langchain_openai import ChatOpenAI
 from pydantic import BaseModel, Field
 
 from app.core.config import Settings, get_settings
+from app.core.llm import build_chat_llm
 from app.database.chroma_db import NewsVectorStore
 
 # 한국어 질문 쿼리 영어로 번역
@@ -66,11 +66,7 @@ def _format_docs(hits: list[tuple[Document, float]]) -> str:
 class NewsRAGChain:
     def __init__(self, settings: Settings):
         self.vs  = NewsVectorStore(settings)               # 검색 담당
-        self.llm = ChatOpenAI(
-            model=settings.chat_model,
-            api_key=settings.openai_api_key,
-            temperature=0.2,
-        ).with_structured_output(RAGAnswer)                # 생성 담당
+        self.llm = build_chat_llm(settings, temperature=0.2).with_structured_output(RAGAnswer)  # 생성 담당
         self.prompt = ChatPromptTemplate.from_messages([
             ("system", _SYSTEM), ("user", _USER),
         ])
@@ -79,15 +75,13 @@ class NewsRAGChain:
         # 추가: 질문 → 영어 검색어 (temperature=0 = 창의성 끄고 정확히)
         self.rewrite_chain = (
             ChatPromptTemplate.from_messages([("user", _REWRITE)])
-            | ChatOpenAI(model=settings.chat_model,
-                         api_key=settings.openai_api_key, temperature=0)
+            | build_chat_llm(settings, temperature=0)
             | StrOutputParser()                       # LLM 답에서 순수 텍스트만 뽑음
         )
 
         self.refine_chain = (
             ChatPromptTemplate.from_messages([("user", _REFINE)])
-            | ChatOpenAI(model=settings.chat_model,
-                         api_key=settings.openai_api_key, temperature=0.5)
+            | build_chat_llm(settings, temperature=0.5)
             | StrOutputParser()
         )
          

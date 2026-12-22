@@ -1,3 +1,8 @@
+"""실시간 추론 파이프라인.
+
+가격 수집 → GBM/LSTM 피처 생성 → 2단계 앙상블(GBM 후보선정 → Dual-LSTM
+재랭킹) → 매수 시그널 산출. 학습이 아니라 배포·서빙 시점의 예측 경로.
+"""
 import pandas as pd
 import numpy as np
 import joblib

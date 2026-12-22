@@ -3,10 +3,10 @@ from __future__ import annotations
 from functools import lru_cache
 
 from langchain_core.prompts import ChatPromptTemplate
-from langchain_openai import ChatOpenAI
 from pydantic import BaseModel, Field
 
 from app.core.config import Settings, get_settings
+from app.core.llm import build_chat_llm
 from app.collector.market_data import (
     IndexMove, Mover, fetch_index_moves, fetch_movers, fetch_macro_moves,
 )
@@ -61,9 +61,7 @@ def _format_movers(gainers: list[Mover], losers: list[Mover]) -> str:
 
 class MarketRecapChain:
     def __init__(self, settings: Settings):
-        self.llm = ChatOpenAI(
-            model=settings.chat_model, api_key=settings.openai_api_key, temperature=0.3,
-        ).with_structured_output(MarketRecap)
+        self.llm = build_chat_llm(settings, temperature=0.3).with_structured_output(MarketRecap)
         self.prompt = ChatPromptTemplate.from_messages([("system", _SYSTEM), ("user", _USER)])
         self.chain = self.prompt | self.llm
 

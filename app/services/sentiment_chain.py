@@ -11,11 +11,11 @@ from pathlib import Path
 from typing import Iterable
 
 from langchain_core.prompts import ChatPromptTemplate
-from langchain_openai import ChatOpenAI
 from pydantic import BaseModel, Field
 from tqdm import tqdm
 
 from app.core.config import Settings
+from app.core.llm import build_chat_llm
 from app.services.schema import NewsItem
 
 
@@ -54,11 +54,7 @@ _USER = (
 class SentimentScorer:
     def __init__(self, settings: Settings):
         self.settings = settings
-        self.llm = ChatOpenAI(
-            model=settings.chat_model,
-            api_key=settings.openai_api_key,
-            temperature=0,
-        ).with_structured_output(SentimentResult)
+        self.llm = build_chat_llm(settings, temperature=0).with_structured_output(SentimentResult)
         self.prompt = ChatPromptTemplate.from_messages([
             ("system", _SYSTEM),
             ("user", _USER),
